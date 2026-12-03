@@ -2,6 +2,8 @@
 
 > SAG and LSAG ring signatures on secp256k1: prove group membership without revealing identity, with optional double-action detection via linkable key images.
 
+Needs: Node.js or a browser. No network, no money, no account, no Nostr, no Lightning.
+
 ## ForgeSworn ecosystem
 
 - [ForgeSworn library guide](https://forgesworn.dev/llms.txt): Find related libraries, tools and integration guides by task and runtime.

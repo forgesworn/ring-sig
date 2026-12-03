@@ -8,6 +8,8 @@
 
 SAG and LSAG ring signatures on secp256k1.
 
+**Needs:** Node.js or a browser. No network, no money, no account, no Nostr, no Lightning.
+
 **Prove group membership without revealing identity.**
 
 ## Use cases
