@@ -240,11 +240,12 @@ export function lsagVerify(sig: LsagSignature): boolean {
 
     let c = hexToScalar(c0);
 
+    // Verification uses public, range-checked scalars. multiplyUnsafe also accepts zero.
     for (let i = 0; i < n; i++) {
       const s = hexToScalar(responses[i]);
-      const L_i = safeMultiply(G, s).add(safeMultiply(ringPoints[i], c));
+      const L_i = G.multiplyUnsafe(s).add(ringPoints[i].multiplyUnsafe(c));
       const HpI = hashPointForMember(ring[i], electionId);
-      const R_i = safeMultiply(HpI, s).add(safeMultiply(I, c));
+      const R_i = HpI.multiplyUnsafe(s).add(I.multiplyUnsafe(c));
       c = challengeHash(domainBytes, msgBytes, ringBytes, L_i, R_i);
     }
 
