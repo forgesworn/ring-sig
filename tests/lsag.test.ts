@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { MAX_RING_SIZE, MAX_MESSAGE_BYTES, MAX_ELECTION_ID_BYTES, computeKeyImage, lsagSign, lsagVerify, hasDuplicateKeyImage } from '../src/lsag.js';
 import { ValidationError } from '../src/errors.js';
+import * as utils from '../src/utils.js';
 
 function generateKeyPair(): { privateKey: string; publicKey: string } {
   const priv = secp256k1.utils.randomSecretKey();
@@ -89,6 +90,17 @@ describe('LSAG', () => {
     it('accepts a valid signature', () => {
       const sig = lsagSign('verify me', ring, 0, signer.privateKey, electionId);
       expect(lsagVerify(sig)).toBe(true);
+    });
+
+    it('verifies a complete signature using public-scalar multiplication', () => {
+      const sig = lsagSign('verify public scalars', ring, 0, signer.privateKey, electionId);
+      const multiply = vi.spyOn(utils, 'safeMultiply');
+      try {
+        expect(lsagVerify(sig)).toBe(true);
+        expect(multiply).not.toHaveBeenCalled();
+      } finally {
+        multiply.mockRestore();
+      }
     });
 
     it('accepts signature from any ring position', () => {
