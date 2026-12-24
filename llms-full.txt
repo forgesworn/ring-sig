@@ -72,10 +72,12 @@ import {
   ValidationError,
   CryptoError,
   MAX_RING_SIZE,
+  MAX_MESSAGE_BYTES,
+  MAX_ELECTION_ID_BYTES,
 } from '@forgesworn/ring-sig';
 ```
 
-`MAX_MESSAGE_BYTES` and `MAX_ELECTION_ID_BYTES` exist in the source modules but are not exported from the entry point.
+`MAX_MESSAGE_BYTES` and `MAX_ELECTION_ID_BYTES` are exported from 3.1.0.
 
 ---
 
@@ -159,9 +161,9 @@ console.log(JSON.stringify(sig));
 function ringVerify(sig: RingSignature): boolean
 ```
 
-Verifies a SAG ring signature. Returns `true` if valid, `false` otherwise. Never throws: all errors (including a `null` or otherwise malformed `sig`) are caught and returned as `false`.
+Verifies a SAG ring signature. Returns `true` if valid, `false` otherwise. Never throws: all errors (including a `null` or otherwise malformed `sig`) are caught and returned as `false`. A field of the wrong type is malformed: `c0`, `message`, `domain` unless absent or `null`, and every entry of `ring` and `responses` must be strings, so a list holding a scalar is not read as that scalar.
 
-The domain is taken from `sig.domain`, or `'sag-v1'` when that field is absent. There is no expected-domain parameter. Verification only proves the signature is consistent with the ring, message and domain it carries; it does not know which ring, message or domain you expect. See Domain Separators and the Verifier Checklist.
+The domain is taken from `sig.domain`, or `'sag-v1'` when that field is absent or `null`. There is no expected-domain parameter. Verification only proves the signature is consistent with the ring, message and domain it carries; it does not know which ring, message or domain you expect. See Domain Separators and the Verifier Checklist.
 
 **Parameters**
 
@@ -221,7 +223,7 @@ interface LsagSignature {
 }
 ```
 
-The `keyImage` field is a **compressed secp256k1 point** — 33 bytes, `02` or `03` prefix, 66 hex characters total. It is deterministically derived from the signer's private key and the `electionId`. Two LSAG signatures share a key image if and only if they were produced by the same private key for the same `electionId`.
+The `keyImage` field is a **compressed secp256k1 point** — 33 bytes, `02` or `03` prefix, 66 lowercase hex characters total. It is deterministically derived from the signer's private key and the `electionId`. Two LSAG signatures share a key image if and only if they were produced by the same private key for the same `electionId`.
 
 ---
 
@@ -292,10 +294,11 @@ Verifies an LSAG ring signature. Returns `true` if valid, `false` otherwise. Nev
 
 A vote verifier holds no private keys. It verifies `sig` and then uses `sig.keyImage` (not `computeKeyImage`, which needs the private key) to detect duplicates.
 
-The domain is taken from `sig.domain`, or `'lsag-v1'` when that field is absent. There is no expected-domain parameter, and no parameter for the expected ring or `electionId`: compare those to your own values before accepting (see Verifier Checklist).
+The domain is taken from `sig.domain`, or `'lsag-v1'` when that field is absent or `null`. There is no expected-domain parameter, and no parameter for the expected ring or `electionId`: compare those to your own values before accepting (see Verifier Checklist).
 
 Also validates:
-- `keyImage` is a valid compressed secp256k1 point (02/03 prefix, 33 bytes)
+- `keyImage` is a valid compressed secp256k1 point (02/03 prefix, 33 bytes), written as 66 lowercase hex characters; an upper-cased key image returns `false`
+- `keyImage`, `c0`, `message`, `electionId`, `domain` unless absent or `null`, and every entry of `ring` and `responses` are strings
 - `keyImage` is not the identity/zero point
 - `electionId` is a non-empty string of at most 512 bytes
 
@@ -469,15 +472,15 @@ Thrown for internal cryptographic failure: hash-to-point exhaustion (no valid cu
 
 ## Constants
 
-### `MAX_RING_SIZE`
+### `MAX_RING_SIZE`, `MAX_MESSAGE_BYTES`, `MAX_ELECTION_ID_BYTES`
 
 ```typescript
 const MAX_RING_SIZE: number = 1000;
+const MAX_MESSAGE_BYTES: number = 65536;
+const MAX_ELECTION_ID_BYTES: number = 512;
 ```
 
-Exported from the top-level entry point (re-exported from the SAG module; the LSAG module defines an identical constant that the entry point does not re-export). Maximum permitted ring members, a DoS guard against unbounded O(n) computation.
-
-The related limits `MAX_MESSAGE_BYTES` (65536) and `MAX_ELECTION_ID_BYTES` (512) are internal to the source modules and are not exported.
+All three are exported from the top-level entry point (`MAX_MESSAGE_BYTES` and `MAX_ELECTION_ID_BYTES` from 3.1.0). `MAX_RING_SIZE` is the maximum permitted ring members, a DoS guard against unbounded O(n) computation. `MAX_MESSAGE_BYTES` and `MAX_ELECTION_ID_BYTES` bound the UTF-8 length of `message` and `electionId`, which the verifier hashes once per ring member. Use them to check input before signing rather than repeating the numbers.
 
 ---
 
@@ -531,13 +534,13 @@ Verification proves a signature is internally consistent. It does not know what 
 1. Compare `sig.ring` with the member set you expect (an attacker can sign validly over a ring of their own keys). The ring is lowercase hex, in signing order.
 2. Compare `sig.message` with the message you expect.
 3. LSAG: compare `sig.electionId` with the election you expect. A different `electionId` produces a different key image, which would defeat double-vote detection.
-4. Pin the domain as shown above.
+4. Pin the domain as shown above. Compare text fields as strings: they are hashed as UTF-8, which writes a lone surrogate as U+FFFD, so a signature over one such string also verifies with the other in its place.
 5. Call `ringVerify(sig)` or `lsagVerify(sig)`.
 6. LSAG: call `hasDuplicateKeyImage(sig.keyImage, seenImages)`, then record `sig.keyImage`. A verifier has no private keys, so it never calls `computeKeyImage`.
 
 ## Version History and Migration
 
-See [CHANGELOG.md](https://github.com/forgesworn/ring-sig/blob/main/CHANGELOG.md). Coming from v2 to v3, scalar hex is validated strictly: private keys, `c0` and `responses` must be exactly 64 lowercase hex characters below the curve order (3.0.0 rejects values at or above N instead of reducing them; 3.0.3 also requires the canonical 64-character lowercase form, and caps `message` at 65536 bytes and `electionId` at 512 bytes). Signatures produced by this library always satisfy these rules; hand-encoded or re-encoded scalars do not.
+See [CHANGELOG.md](https://github.com/forgesworn/ring-sig/blob/main/CHANGELOG.md). Coming from v2 to v3, scalar hex is validated strictly: private keys, `c0` and `responses` must be exactly 64 lowercase hex characters below the curve order (3.0.0 rejects values at or above N instead of reducing them; 3.0.3 also requires the canonical 64-character lowercase form, and caps `message` at 65536 bytes and `electionId` at 512 bytes). Signatures produced by this library always satisfy these rules; hand-encoded or re-encoded scalars do not. From 3.1.0 the verifiers also return `false` for a field of the wrong type and for an upper-cased `keyImage`.
 
 ---
 

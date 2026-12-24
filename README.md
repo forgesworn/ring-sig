@@ -108,14 +108,14 @@ const keyImage = computeKeyImage(voters[0].privateKey, voters[0].publicKey, elec
 // keyImage === sig.keyImage
 ```
 
-`sig.keyImage` is a compressed point (66 hex characters). `hasDuplicateKeyImage` throws `ValidationError` if its first argument is not in that format, and expects `existingKeyImages` to be hex strings you stored from earlier `sig.keyImage` values.
+`sig.keyImage` is a compressed point (66 lowercase hex characters, as `lsagSign` writes it; `lsagVerify` returns `false` for one in upper case). `hasDuplicateKeyImage` compares bytes, so it takes hex in either case; it throws `ValidationError` if its first argument is not in compressed-point format (`02` or `03`, then 64 hex characters), and expects `existingKeyImages` to be hex strings you stored from earlier `sig.keyImage` values.
 
 ### Limits and error behaviour
 
 - Ring: 2 to 1000 members, no duplicates.
 - `message` is a string of at most 65536 UTF-8 bytes. `electionId` is a non-empty string of at most 512 UTF-8 bytes.
 - `ringSign`, `lsagSign` and `computeKeyImage` throw on invalid input, mostly `ValidationError` (ring size, index, duplicates, key format, key mismatch, length limits). A ring entry that is not a valid x-only curve point surfaces the underlying `@noble/curves` error, and a non-string ring entry a `TypeError`.
-- `ringVerify` and `lsagVerify` never throw. Any malformed or invalid signature returns `false`.
+- `ringVerify` and `lsagVerify` never throw. Any malformed or invalid signature returns `false`. A field of the wrong type is malformed: `c0`, `message`, `keyImage`, `electionId`, `domain` unless absent or `null`, and every entry of `ring` and `responses` must be strings, so a list holding a scalar is not read as that scalar.
 - Scalars in a signature (`c0`, `responses`) must be exactly 64 lowercase hex characters below the curve order. Signatures produced by this library always are.
 
 ## Domain separators
@@ -147,7 +147,7 @@ const sagOk = sagSig.domain === APP_DOMAIN && ringVerify(sagSig); // true
 const lsagOk = lsagSig.domain === APP_DOMAIN && lsagVerify(lsagSig); // true
 ```
 
-When `sig.domain` is absent, the verifier uses the default (`'sag-v1'` for `ringVerify`, `'lsag-v1'` for `lsagVerify`). Signing with the default domain omits the field, and an explicit default is equivalent, so to pin the default compare `(sig.domain ?? 'lsag-v1') === 'lsag-v1'`. The domain is part of every challenge hash, so editing `domain` on an existing signature makes it fail verification. A signature validly made under any other domain still verifies as it stands, which is why the check above is needed for isolation between protocols. In the same way, verification does not know which ring, message or `electionId` you expect: compare `sig.ring`, `sig.message` and `sig.electionId` with your own values.
+When `sig.domain` is absent, the verifier uses the default (`'sag-v1'` for `ringVerify`, `'lsag-v1'` for `lsagVerify`). Signing with the default domain omits the field, and an explicit default is equivalent, so to pin the default compare `(sig.domain ?? 'lsag-v1') === 'lsag-v1'`. The domain is part of every challenge hash, so editing `domain` on an existing signature makes it fail verification. A signature validly made under any other domain still verifies as it stands, which is why the check above is needed for isolation between protocols. In the same way, verification does not know which ring, message or `electionId` you expect: compare `sig.ring`, `sig.message` and `sig.electionId` with your own values. Compare text as strings: it is hashed as UTF-8, which writes a lone surrogate as U+FFFD, so a signature over one such string also verifies with the other in its place.
 
 ## Error classes
 
@@ -157,7 +157,7 @@ When `sig.domain` is absent, the verifier uses the default (`'sag-v1'` for `ring
 
 ## Upgrading
 
-Breaking changes between major versions, with migration notes, are in [CHANGELOG.md](CHANGELOG.md). Coming from v2: scalars are now strictly validated (see the 3.0.0 entry). Signatures produced by this library always verify; only hand-encoded or re-encoded scalars are rejected.
+Breaking changes between major versions, with migration notes, are in [CHANGELOG.md](CHANGELOG.md). Coming from v2: scalars are now strictly validated (see the 3.0.0 entry). Signatures produced by this library within the current length limits always verify; only hand-encoded or re-encoded values are rejected: scalars, and from 3.1.0 an upper-cased key image or a field of the wrong type.
 
 ## More documentation
 
@@ -169,7 +169,7 @@ Breaking changes between major versions, with migration notes, are in [CHANGELOG
 - **SAG** (Spontaneous Anonymous Group): Schnorr-based ring signature. Signature size is O(n) with the ring.
 - **LSAG** (Linkable SAG): Adds a deterministic key image `I = x * H_p(P || context)`. Signatures by the same key in the same context produce identical key images, enabling double-action detection without cross-context linkability.
 - Domain separation: `'sag-v1'`, `'lsag-v1'`, `'secp256k1-hash-to-point-v1'`
-- Maximum ring size: 1000 members (`MAX_RING_SIZE`, exported from the package entry point)
+- Limits, all exported from the package entry point: 1000 ring members (`MAX_RING_SIZE`), 65536 message bytes (`MAX_MESSAGE_BYTES`) and 512 election id bytes (`MAX_ELECTION_ID_BYTES`)
 
 ## Part of the ForgeSworn Toolkit
 

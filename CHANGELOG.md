@@ -1,10 +1,11 @@
 ## Migrating from v2 to v3
 
-The public API surface (exports, function signatures) is unchanged between v2 and v3. What changed is input validation, so code that passed hand-built values may now be rejected:
+The public API surface (exports, function signatures) is unchanged between v2 and v3.0; 3.1.0 adds two exports, `MAX_MESSAGE_BYTES` and `MAX_ELECTION_ID_BYTES`. What changed is input validation, so code that passed hand-built values may now be rejected:
 
 - **Scalar hex is strict** (3.0.0, tightened in 3.0.3). Private keys, `c0` and `responses` must be exactly 64 lowercase hex characters and below the curve order N. v2 accepted 1 to 64 hex characters in either case and reduced values at or above N modulo N; 3.0.0 started rejecting values at or above N, and 3.0.3 requires the full 64-character lowercase form. Lowercase and left-pad any private key you store in another form. Signing functions throw `ValidationError`; the verify functions return `false`.
 - **Signatures made by this library still verify.** The library has always emitted 64-character lowercase scalars, so stored signatures are unaffected. Only hand-encoded or re-encoded scalars (upper-cased, or with a stripped leading zero) are rejected.
 - **Length caps** (3.0.3). `message` is limited to 65536 UTF-8 bytes and `electionId` to 512 UTF-8 bytes in `lsagSign` and `lsagVerify`. Earlier versions were unbounded, so a signature over longer inputs no longer verifies.
+- **Verifiers check field types, and key images are lowercase** (3.1.0). `ringVerify` and `lsagVerify` return `false` where `c0`, `message`, `keyImage`, `electionId`, a `domain` other than `null`, or an entry of `ring` or `responses`, is not a string, and `lsagVerify` returns `false` for a `keyImage` holding an upper-case hex digit. Earlier versions read a one-item list holding a scalar as that scalar, and a key image in either case. `lsagSign` has always written lowercase strings, so stored signatures are unaffected; lower-case any key image you stored in another form.
 - **Dependencies.** v2 moved to `@noble/curves` v2 and `@noble/hashes` v2. If your own code imports from them, import paths need the `.js` suffix (for example `@noble/curves/secp256k1.js`).
 
 Public keys remain case-insensitive x-only hex. Verification does not check which ring, message, `electionId` or domain you expect; see the README for the checks a verifier should make.
