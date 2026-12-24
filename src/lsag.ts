@@ -20,6 +20,9 @@ import {
   stringList,
   G,
 } from './utils.js';
+import { MAX_RING_SIZE, MAX_MESSAGE_BYTES, MAX_ELECTION_ID_BYTES } from './limits.js';
+
+export { MAX_RING_SIZE, MAX_MESSAGE_BYTES, MAX_ELECTION_ID_BYTES };
 
 export interface LsagSignature {
   keyImage: string;      // compressed point hex (33 bytes / 66 hex chars)
@@ -30,20 +33,6 @@ export interface LsagSignature {
   electionId: string;    // binds key image to this election
   domain?: string;       // domain separator (optional; defaults to 'lsag-v1')
 }
-
-/** Maximum number of members in a ring, to prevent denial-of-service via unbounded computation. */
-export const MAX_RING_SIZE = 1000;
-
-/** Maximum signed-message length in bytes. The verifier re-hashes the message
- *  once per ring member, so unbounded message length would make verification
- *  cost O(n·len) in attacker-controlled work. 64 KiB is far above any realistic
- *  message while bounding worst-case verification work. */
-export const MAX_MESSAGE_BYTES = 65536;
-
-/** Maximum electionId length in bytes. electionId is hashed to a curve point
- *  once per ring member during verification (O(n·len)), so it is bounded too.
- *  An election identifier is small by nature; 512 bytes is generous. */
-export const MAX_ELECTION_ID_BYTES = 512;
 
 const DEFAULT_LSAG_DOMAIN = 'lsag-v1';
 
