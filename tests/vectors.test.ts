@@ -5,9 +5,10 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
 import { ringVerify, lsagVerify, computeKeyImage, type RingSignature, type LsagSignature } from '../src/index.js';
 import { hashToPoint, hashToScalar, scalarToHex } from '../src/utils.js';
 
-// Frozen vectors made by the released 3.0.4 signer. Signing is randomised, so
-// these are the only fixed signatures the suite holds: a change that makes any
-// of them fail has changed the wire format. Never regenerate vectors.json.
+// Frozen vectors made by the released 3.0.4 signer, and two named hand-made,
+// built outside it to hold responses it would not draw. Signing is randomised,
+// so these are the only fixed signatures the suite holds: a change that makes
+// any of them fail has changed the wire format. Never regenerate vectors.json.
 
 interface Vectors {
   keys: { privateKey: string; publicKey: string; oddY: boolean }[];
@@ -21,10 +22,10 @@ interface Vectors {
 
 const vectors = JSON.parse(readFileSync(new URL('./vectors.json', import.meta.url), 'utf8')) as Vectors;
 
-/** The same scalar with its last hex digit changed, still canonical. */
+/** Another canonical scalar: one less, or one where the scalar is zero. */
 function nudge(scalarHex: string): string {
-  const last = scalarHex.slice(-1);
-  return scalarHex.slice(0, -1) + (last === '0' ? '1' : '0');
+  const scalar = BigInt('0x' + scalarHex);
+  return scalarToHex(scalar === 0n ? 1n : scalar - 1n);
 }
 
 describe('frozen vectors', () => {
