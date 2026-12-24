@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import {
@@ -9,6 +9,7 @@ import {
   type RingSignature,
 } from '../src/sag.js';
 import { ValidationError } from '../src/errors.js';
+import * as utils from '../src/utils.js';
 
 function generateKeyPair(): { privateKey: string; publicKey: string } {
   const priv = secp256k1.utils.randomSecretKey();
@@ -30,6 +31,18 @@ describe('ring-signature (SAG)', () => {
       const { keys, pubkeys } = makeRing(2);
       const sig = ringSign('hello', pubkeys, 0, keys[0].privateKey);
       expect(ringVerify(sig)).toBe(true);
+    });
+
+    it('verifies a complete signature using public-scalar multiplication', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('verify public scalars', pubkeys, 0, keys[0].privateKey);
+      const multiply = vi.spyOn(utils, 'safeMultiply');
+      try {
+        expect(ringVerify(sig)).toBe(true);
+        expect(multiply).not.toHaveBeenCalled();
+      } finally {
+        multiply.mockRestore();
+      }
     });
 
     it('signs and verifies with ring size 5', () => {

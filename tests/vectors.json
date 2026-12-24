@@ -1,5 +1,5 @@
 {
-  "description": "Frozen vectors made by @forgesworn/ring-sig 3.0.4. Never regenerate or edit an entry: a verifier that turns one away has changed the wire format. Add new entries instead.",
+  "description": "Frozen vectors made by @forgesworn/ring-sig 3.0.4. Never regenerate or edit an entry: a verifier that turns one away has changed the wire format. Add new entries instead. Entries named hand-made were built outside the signer, to hold responses it would not draw (zero and N-1); the 3.0.4 and 3.1.0 verifiers accept them.",
   "keys": [
     {
       "privateKey": "d68229d0327f478554573fb76e0076e3ff2f997f206bd1e0717bf4c1bb53089b",
@@ -230,6 +230,26 @@
         ],
         "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
+    },
+    {
+      "name": "hand-made: ring of 4, signer 1, responses of zero and N-1",
+      "signerKey": 4,
+      "signature": {
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde"
+        ],
+        "c0": "7c67eacd70982491cc5c57507d6fd69f3285c610e9434b2d62f078c34e70a709",
+        "responses": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2092f57430735cccc414c323d4dcf0d705b4ed1acd7d8c6b9da221950f1aa580",
+          "fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364140",
+          "469a7de5870b908ef020523b28d0bf8edb5a7f2b801fbd061e5aea5f2393c8f0"
+        ],
+        "message": "responses of zero and N-1"
+      }
     }
   ],
   "lsag": [
@@ -372,6 +392,28 @@
         ],
         "message": "candidate-A",
         "electionId": "election-2"
+      }
+    },
+    {
+      "name": "hand-made: ring of 4, signer 2, responses of zero and N-1",
+      "signerKey": 3,
+      "signature": {
+        "keyImage": "03473fa35d812930bf3c9b4b80146a257c287d61adad843227389a67132a789eed",
+        "c0": "cbe191c5a62b18b4db4209167339fbfb58d2cf6004439020737fc5c0981bfdac",
+        "responses": [
+          "414ad3278e59afcaa03c2cae72c6b614e74b2168371157b7f7058c03c08bd5d9",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "012b1fd8105249f40ead086a5aff2c30f503e4e2219c9387c8f1974c5a06159e",
+          "fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364140"
+        ],
+        "ring": [
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7",
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3"
+        ],
+        "message": "responses of zero and N-1",
+        "electionId": "hand-made-election"
       }
     }
   ]

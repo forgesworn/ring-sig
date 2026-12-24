@@ -53,7 +53,7 @@ Instructions in this file apply to the entire repository.
 - TDD: write a failing test first, then implement.
 - `ringSign`, `lsagSign`, `computeKeyImage` and `hasDuplicateKeyImage` validate inputs and throw `ValidationError` (a non-curve-point ring entry surfaces noble's own error, a non-string ring entry a `TypeError`). `ringVerify` and `lsagVerify` never throw; they return `false`. `CryptoError` is reserved for internal cryptographic failure.
 - Constant-time comparisons (`constantTimeEqual`, `scalarEqual`) for any secret comparison; never `===` or `Buffer.equals`.
-- `safeMultiply` must be used instead of bare `.multiply()` to handle the `0n` scalar edge case.
+- `safeMultiply` must be used instead of bare `.multiply()` to handle the `0n` scalar edge case. It is constant-time and is what the signers use. The verifiers use `multiplyUnsafe`, which is variable-time and takes zero: every value they multiply is public. Never use it on a private key or a nonce.
 - Commit messages: `type: description` (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`). No `Co-Authored-By` lines.
 
 ## Working Guidelines
