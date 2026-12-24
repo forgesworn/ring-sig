@@ -10,6 +10,18 @@ The public API surface (exports, function signatures) is unchanged between v2 an
 
 Public keys remain case-insensitive x-only hex. Verification does not check which ring, message, `electionId` or domain you expect; see the README for the checks a verifier should make.
 
+## 3.1.0 (2026-12-24)
+
+### Features
+
+- export the message and election id limits
+
+### Bug Fixes
+
+- reject signature fields of the wrong type and upper-cased key images
+
+
+
 ## 3.0.4 (2026-10-18)
 
 ### Bug Fixes
