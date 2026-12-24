@@ -113,13 +113,9 @@ export function ringSign(
   const challenges: bigint[] = new Array(n);
   const responses: bigint[] = new Array(n);
 
+  const ringBytes = concatBytes(...ring.map(k => hexToBytes(k)));
   const nextIdx = (pi + 1) % n;
-  challenges[nextIdx] = hashToScalar(
-    domainBytes,
-    msgBytes,
-    concatBytes(...ring.map(k => hexToBytes(k))),
-    kG.toBytes(true)
-  );
+  challenges[nextIdx] = hashToScalar(domainBytes, msgBytes, ringBytes, kG.toBytes(true));
 
   // Step 3: For i = pi+1, pi+2, ..., pi-1 (mod n): fill in random responses and compute challenges
   for (let j = 1; j < n; j++) {
@@ -134,12 +130,7 @@ export function ringSign(
     const R = sG.add(cP);
 
     if (iNext !== nextIdx || j < n - 1) {
-      challenges[iNext] = hashToScalar(
-        domainBytes,
-        msgBytes,
-        concatBytes(...ring.map(k => hexToBytes(k))),
-        R.toBytes(true)
-      );
+      challenges[iNext] = hashToScalar(domainBytes, msgBytes, ringBytes, R.toBytes(true));
     }
   }
 
@@ -191,24 +182,19 @@ export function ringVerify(sig: RingSignature): boolean {
     if (msgBytes.length > MAX_MESSAGE_BYTES) return false;
     const domainBytes = utf8ToBytes(domain);
     const ringPoints = ring.map(pubkeyToPoint);
+    const ringBytes = concatBytes(...ring.map(k => hexToBytes(k)));
 
     let c = hexToScalar(c0);
 
+    // Verification uses public, range-checked scalars. multiplyUnsafe also accepts zero.
     for (let i = 0; i < n; i++) {
       const s = hexToScalar(responses[i]);
 
       // R_i = s_i * G + c_i * P_i
-      const sG = safeMultiply(Point.BASE, s);
-      const cP = safeMultiply(ringPoints[i], c);
-      const R = sG.add(cP);
+      const R = Point.BASE.multiplyUnsafe(s).add(ringPoints[i].multiplyUnsafe(c));
 
       // c_{i+1} = H(domain, msg, ring, R_i)
-      c = hashToScalar(
-        domainBytes,
-        msgBytes,
-        concatBytes(...ring.map(k => hexToBytes(k))),
-        R.toBytes(true)
-      );
+      c = hashToScalar(domainBytes, msgBytes, ringBytes, R.toBytes(true));
     }
 
     // Check: computed c_n wraps around to c_0

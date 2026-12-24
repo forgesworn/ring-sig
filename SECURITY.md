@@ -32,7 +32,7 @@ Cryptographic primitives are provided by audited libraries:
 ## Known Limitations
 
 - **O(n) signature size** -- signature size grows linearly with the number of ring members (maximum ring size: 1000).
-- **Not constant-time in all operations** -- constant-time comparisons are used for sensitive values, and secret EC scalar multiplications go through noble's constant-time `multiply`. The closing response `c_pi * x (mod N)` (`sag.ts` / `lsag.ts`) multiplies the private key `x` by the public challenge with variable-time native **BigInt**. Fixing it requires a constant-time scalar backend beyond JS BigInt. A proposed scalar blind lacked evidence of effectiveness. LSAG verification uses variable-time EC scalar multiplication on public responses and challenges.
+- **Not constant-time in all operations** -- constant-time comparisons are used for sensitive values, and secret EC scalar multiplications go through noble's constant-time `multiply`. The closing response `c_pi * x (mod N)` (`sag.ts` / `lsag.ts`) multiplies the private key `x` by the public challenge with variable-time native **BigInt**. Fixing it requires a constant-time scalar backend beyond JS BigInt. A proposed scalar blind lacked evidence of effectiveness. SAG and LSAG verification use variable-time EC scalar multiplication on public responses and challenges; signing does not.
 - **Not post-quantum** -- ring signatures on secp256k1 are vulnerable to quantum attacks on the discrete logarithm problem.
 
 ## Reporting Vulnerabilities
