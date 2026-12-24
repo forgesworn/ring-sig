@@ -6,6 +6,7 @@ import {
   MAX_MESSAGE_BYTES,
   ringSign,
   ringVerify,
+  type RingSignature,
 } from '../src/sag.js';
 import { ValidationError } from '../src/errors.js';
 
@@ -159,6 +160,112 @@ describe('ring-signature (SAG)', () => {
       }
       // The canonical original always verifies.
       expect(ringVerify(sig)).toBe(true);
+    });
+
+    it('rejects c0 wrapped in a list, which reads as the same hex', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('malleability', pubkeys, 0, keys[0].privateKey);
+      const twin = { ...sig, c0: [sig.c0] } as unknown as RingSignature;
+      expect(ringVerify(twin)).toBe(false);
+    });
+
+    it('rejects responses wrapped in lists', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('malleability', pubkeys, 0, keys[0].privateKey);
+      const twin = { ...sig, responses: sig.responses.map((r) => [r]) } as unknown as RingSignature;
+      expect(ringVerify(twin)).toBe(false);
+    });
+  });
+
+  describe('fields of the wrong type', () => {
+    const wrong = [undefined, null, 42, true, {}, [], ['x'], 'x'];
+
+    it('returns false, and never throws, whatever a field holds', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('wrong types', pubkeys, 0, keys[0].privateKey);
+      for (const field of ['c0', 'responses', 'ring', 'message'] as const) {
+        for (const value of wrong) {
+          const altered = { ...sig, [field]: value } as unknown as RingSignature;
+          expect(ringVerify(altered), `${field}: ${JSON.stringify(value)}`).toBe(false);
+        }
+      }
+      for (const value of [42, true, {}, [], ['sag-v1']]) {
+        expect(ringVerify({ ...sig, domain: value } as unknown as RingSignature), `domain: ${JSON.stringify(value)}`).toBe(false);
+      }
+      for (const value of [undefined, null, 42, 'not an object', []]) {
+        expect(ringVerify(value as unknown as RingSignature)).toBe(false);
+      }
+    });
+
+    it('reads a domain of null or undefined as the default', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('wrong types', pubkeys, 0, keys[0].privateKey);
+      expect(ringVerify({ ...sig, domain: undefined })).toBe(true);
+      expect(ringVerify({ ...sig, domain: null } as unknown as RingSignature)).toBe(true);
+    });
+  });
+
+  describe('lists are read once, entry by entry', () => {
+    it('rejects responses given as an object shaped like a list', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('lists', pubkeys, 0, keys[0].privateKey);
+      const shaped: Record<string, unknown> = { length: sig.responses.length };
+      sig.responses.forEach((r, i) => { shaped[i] = r; });
+      expect(ringVerify({ ...sig, responses: shaped } as unknown as RingSignature)).toBe(false);
+    });
+
+    it('refuses a list that claims a length without end before reading it', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('lists', pubkeys, 0, keys[0].privateKey);
+      let reads = 0;
+      const endless = new Proxy([...sig.responses], {
+        get: (target, key, receiver) => {
+          if (key === 'length') return Infinity;
+          if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+          return Reflect.get(target, key, receiver) ?? sig.c0;
+        },
+      });
+      expect(ringVerify({ ...sig, responses: endless } as unknown as RingSignature)).toBe(false);
+      expect(reads).toBe(0);
+    });
+
+    it('rejects ring members given as String objects', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('lists', pubkeys, 0, keys[0].privateKey);
+      const boxed = sig.ring.map((pk) => new String(pk));
+      expect(ringVerify({ ...sig, ring: boxed } as unknown as RingSignature)).toBe(false);
+    });
+
+    it('reads the ring it is given, not what a map of its own returns', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const sig = ringSign('lists', pubkeys, 0, keys[0].privateKey);
+      const signedRing = [...sig.ring];
+      // The entries name the ring in another order, which does not verify, while
+      // the list's own map hands back the ring that was signed
+      const shown = Object.assign([...sig.ring].reverse(), { map: () => signedRing });
+      expect(ringVerify({ ...sig, ring: [...sig.ring].reverse() })).toBe(false);
+      expect(ringVerify({ ...sig, ring: shown } as unknown as RingSignature)).toBe(false);
+    });
+  });
+
+  describe('domain is read as sig.domain reads it', () => {
+    it('verifies a signature whose inherited domain is the one it was made under', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const { domain, ...rest } = ringSign('inherit', pubkeys, 0, keys[0].privateKey, 'my-app-v1');
+      const sent = Object.assign(Object.create({ domain }) as object, rest) as RingSignature;
+      expect(Object.prototype.hasOwnProperty.call(sent, 'domain')).toBe(false);
+      expect(ringVerify(sent)).toBe(true);
+    });
+
+    it('does not verify under the default a signature whose inherited domain passes a pin', () => {
+      const { keys, pubkeys } = makeRing(3);
+      const underDefault = ringSign('inherit', pubkeys, 0, keys[0].privateKey);
+      // What Object.assign({}, JSON.parse(body)) makes of a body holding "__proto__"
+      const sent = Object.assign(Object.create({ domain: 'my-app-v1' }) as object, underDefault) as RingSignature;
+      expect(Object.prototype.hasOwnProperty.call(sent, 'domain')).toBe(false);
+      expect(sent.domain).toBe('my-app-v1');
+      expect(ringVerify(sent)).toBe(false);
+      expect(ringVerify(underDefault)).toBe(true);
     });
   });
 

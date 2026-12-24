@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { secp256k1, schnorr } from '@noble/curves/secp256k1.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
-import { MAX_RING_SIZE, MAX_MESSAGE_BYTES, MAX_ELECTION_ID_BYTES, computeKeyImage, lsagSign, lsagVerify, hasDuplicateKeyImage } from '../src/lsag.js';
+import { MAX_RING_SIZE, MAX_MESSAGE_BYTES, MAX_ELECTION_ID_BYTES, computeKeyImage, lsagSign, lsagVerify, hasDuplicateKeyImage, type LsagSignature } from '../src/lsag.js';
 import { ValidationError } from '../src/errors.js';
 
 function generateKeyPair(): { privateKey: string; publicKey: string } {
@@ -171,6 +171,117 @@ describe('LSAG', () => {
       else twin.responses[idx - 1] = sig.responses[idx - 1].toUpperCase();
 
       expect(lsagVerify(twin)).toBe(false);
+    });
+
+    it('rejects c0 wrapped in a list, which reads as the same hex', () => {
+      const sig = lsagSign('malleability', ring, 0, signer.privateKey, electionId);
+      const twin = { ...sig, c0: [sig.c0] } as unknown as LsagSignature;
+      expect(lsagVerify(twin)).toBe(false);
+    });
+
+    it('rejects responses wrapped in lists', () => {
+      const sig = lsagSign('malleability', ring, 0, signer.privateKey, electionId);
+      const twin = { ...sig, responses: sig.responses.map((r) => [r]) } as unknown as LsagSignature;
+      expect(lsagVerify(twin)).toBe(false);
+    });
+
+    it('rejects an upper-cased key image', () => {
+      const sig = lsagSign('malleability', ring, 0, signer.privateKey, electionId);
+      expect(sig.keyImage).toMatch(/[a-f]/);
+      expect(lsagVerify({ ...sig, keyImage: sig.keyImage.toUpperCase() })).toBe(false);
+    });
+  });
+
+  describe('fields of the wrong type', () => {
+    const wrong = [undefined, null, 42, true, {}, [], ['x'], 'x'];
+
+    it('returns false, and never throws, whatever a field holds', () => {
+      const sig = lsagSign('wrong types', ring, 0, signer.privateKey, electionId);
+      for (const field of ['keyImage', 'c0', 'responses', 'ring', 'message', 'electionId'] as const) {
+        for (const value of wrong) {
+          const altered = { ...sig, [field]: value } as unknown as LsagSignature;
+          expect(lsagVerify(altered), `${field}: ${JSON.stringify(value)}`).toBe(false);
+        }
+      }
+      for (const value of [42, true, {}, [], ['lsag-v1']]) {
+        expect(lsagVerify({ ...sig, domain: value } as unknown as LsagSignature), `domain: ${JSON.stringify(value)}`).toBe(false);
+      }
+      for (const value of [undefined, null, 42, 'not an object', []]) {
+        expect(lsagVerify(value as unknown as LsagSignature)).toBe(false);
+      }
+    });
+
+    it('reads a domain of null or undefined as the default', () => {
+      const sig = lsagSign('wrong types', ring, 0, signer.privateKey, electionId);
+      expect(lsagVerify({ ...sig, domain: undefined })).toBe(true);
+      expect(lsagVerify({ ...sig, domain: null } as unknown as LsagSignature)).toBe(true);
+    });
+  });
+
+  describe('lists are read once, entry by entry', () => {
+    it('rejects responses given as an object shaped like a list', () => {
+      const sig = lsagSign('lists', ring, 0, signer.privateKey, electionId);
+      const shaped: Record<string, unknown> = { length: sig.responses.length };
+      sig.responses.forEach((r, i) => { shaped[i] = r; });
+      expect(lsagVerify({ ...sig, responses: shaped } as unknown as LsagSignature)).toBe(false);
+    });
+
+    it('refuses a list that claims a length without end before reading it', () => {
+      const sig = lsagSign('lists', ring, 0, signer.privateKey, electionId);
+      let reads = 0;
+      const endless = new Proxy([...sig.responses], {
+        get: (target, key, receiver) => {
+          if (key === 'length') return Infinity;
+          if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+          return Reflect.get(target, key, receiver) ?? sig.c0;
+        },
+      });
+      expect(lsagVerify({ ...sig, responses: endless } as unknown as LsagSignature)).toBe(false);
+      expect(reads).toBe(0);
+    });
+
+    it('rejects ring members given as String objects', () => {
+      const sig = lsagSign('lists', ring, 0, signer.privateKey, electionId);
+      const boxed = sig.ring.map((pk) => new String(pk));
+      expect(lsagVerify({ ...sig, ring: boxed } as unknown as LsagSignature)).toBe(false);
+    });
+
+    it('reads the ring it is given, not what a map of its own returns', () => {
+      const sig = lsagSign('lists', ring, 0, signer.privateKey, electionId);
+      const signedRing = [...sig.ring];
+      // The entries name the ring in another order, which does not verify, while
+      // the list's own map hands back the ring that was signed
+      const shown = Object.assign([...sig.ring].reverse(), { map: () => signedRing });
+      expect(lsagVerify({ ...sig, ring: [...sig.ring].reverse() })).toBe(false);
+      expect(lsagVerify({ ...sig, ring: shown } as unknown as LsagSignature)).toBe(false);
+    });
+  });
+
+  describe('text is hashed as UTF-8', () => {
+    it('verifies a lone surrogate and U+FFFD alike, so callers compare strings', () => {
+      const sig = lsagSign('a\ud800b', ring, 0, signer.privateKey, electionId);
+      expect(lsagVerify(sig)).toBe(true);
+      expect(lsagVerify({ ...sig, message: 'a\ufffdb' })).toBe(true);
+      expect(sig.message).not.toBe('a\ufffdb');
+    });
+  });
+
+  describe('domain is read as sig.domain reads it', () => {
+    it('verifies a signature whose inherited domain is the one it was made under', () => {
+      const { domain, ...rest } = lsagSign('inherit', ring, 0, signer.privateKey, electionId, 'my-app-v1');
+      const sent = Object.assign(Object.create({ domain }) as object, rest) as LsagSignature;
+      expect(Object.prototype.hasOwnProperty.call(sent, 'domain')).toBe(false);
+      expect(lsagVerify(sent)).toBe(true);
+    });
+
+    it('does not verify under the default a signature whose inherited domain passes a pin', () => {
+      const underDefault = lsagSign('inherit', ring, 0, signer.privateKey, electionId);
+      // What Object.assign({}, JSON.parse(body)) makes of a body holding "__proto__"
+      const sent = Object.assign(Object.create({ domain: 'my-app-v1' }) as object, underDefault) as LsagSignature;
+      expect(Object.prototype.hasOwnProperty.call(sent, 'domain')).toBe(false);
+      expect(sent.domain).toBe('my-app-v1');
+      expect(lsagVerify(sent)).toBe(false);
+      expect(lsagVerify(underDefault)).toBe(true);
     });
   });
 

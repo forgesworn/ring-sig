@@ -17,6 +17,7 @@ import {
   hashToPoint,
   safeMultiply,
   scalarEqual,
+  stringList,
   G,
 } from './utils.js';
 
@@ -213,20 +214,30 @@ export function lsagSign(
 
 export function lsagVerify(sig: LsagSignature): boolean {
   try {
-    const { keyImage, c0, responses, message, electionId } = sig;
+    const { keyImage, c0, message, electionId } = sig;
     if (typeof electionId !== 'string' || !electionId) return false;
     if (utf8ToBytes(electionId).length > MAX_ELECTION_ID_BYTES) return false;
-    const ring = sig.ring.map(pk => pk.toLowerCase());
+    // Every field is read once and checked for its type before it is used as
+    // hex or text, so that a value of another type cannot stand in for the
+    // string it prints as
+    if (typeof keyImage !== 'string' || typeof c0 !== 'string' || typeof message !== 'string') return false;
+    const givenRing = stringList(sig.ring, MAX_RING_SIZE);
+    const responses = stringList(sig.responses, MAX_RING_SIZE);
+    if (givenRing === undefined || responses === undefined) return false;
     const domain = sig.domain ?? DEFAULT_LSAG_DOMAIN;
+    if (typeof domain !== 'string') return false;
+    const ring = givenRing.map(pk => pk.toLowerCase());
     if (ring.length < 2) return false;
     if (ring.length > MAX_RING_SIZE) return false;
     if (responses.length !== ring.length) return false;
     const ringSet = new Set(ring);
     if (ringSet.size !== ring.length) return false;
 
-    // Enforce compressed-point format (02/03 prefix + 32 bytes) to prevent
-    // duplicate key images via uncompressed representation of the same point
-    if (!/^0[23][0-9a-f]{64}$/i.test(keyImage)) return false;
+    // Enforce compressed-point format (02/03 prefix + 32 bytes) in lowercase,
+    // as lsagSign writes it, so that one point has one accepted key image: no
+    // uncompressed form of it, and no upper-cased twin that a verifier keeping
+    // key images as strings would count as new
+    if (!/^0[23][0-9a-f]{64}$/.test(keyImage)) return false;
     const I = Point.fromHex(keyImage);
     I.assertValidity();
     if (I.equals(Point.ZERO)) return false;
