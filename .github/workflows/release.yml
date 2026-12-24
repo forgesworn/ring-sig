@@ -19,3 +19,4 @@ jobs:
     uses: forgesworn/anvil/.github/workflows/release.yml@v0
     with:
       tag: ${{ inputs.tag || '' }}
+      vector-test-command: npm run test:vectors

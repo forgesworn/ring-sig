@@ -20,6 +20,7 @@
   "scripts": {
     "build": "tsc",
     "test": "node node_modules/vitest/vitest.mjs run",
+    "test:vectors": "node node_modules/vitest/vitest.mjs run tests/vectors.test.ts",
     "typecheck": "tsc --noEmit",
     "prepare": "npm run build",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"

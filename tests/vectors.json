@@ -1,0 +1,378 @@
+{
+  "description": "Frozen vectors made by @forgesworn/ring-sig 3.0.4. Never regenerate or edit an entry: a verifier that turns one away has changed the wire format. Add new entries instead.",
+  "keys": [
+    {
+      "privateKey": "d68229d0327f478554573fb76e0076e3ff2f997f206bd1e0717bf4c1bb53089b",
+      "publicKey": "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+      "oddY": true
+    },
+    {
+      "privateKey": "2c20f182ddcb96c9367e5aa4346e608366e306eae7bf09112e8cf26756321506",
+      "publicKey": "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7",
+      "oddY": true
+    },
+    {
+      "privateKey": "26bad8f8d21754ad48ae2cad9657f090d7aa0488ff8462a3abe0f34b582109c3",
+      "publicKey": "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+      "oddY": true
+    },
+    {
+      "privateKey": "cfc96994d04bacd0329eee3eabe7e53d517289554717569ec4913f8e9aa11479",
+      "publicKey": "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+      "oddY": true
+    },
+    {
+      "privateKey": "c4bf2c2c25bd9f270075ed454ce4acfb7f7c6b3265d6d8610bbea08cdd4e9423",
+      "publicKey": "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+      "oddY": false
+    },
+    {
+      "privateKey": "ccfcdf07ce23744d2102cf035bf02789e05553f479a3e5dc5e1f790ca217ed54",
+      "publicKey": "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde",
+      "oddY": true
+    }
+  ],
+  "hashToPoint": [
+    {
+      "dataHex": "",
+      "point": "02cf207099bbfdfe58c4adadb5450100d9174ea378c3b669e5da1925a539aa76b4"
+    },
+    {
+      "dataHex": "616263",
+      "point": "02594338a0d1557a5d02d239e65f54028db27a69cb6fc3500d1240d10c1923ddf1"
+    },
+    {
+      "dataHex": "0205caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3656c656374696f6e2d31",
+      "point": "02cda5996c80e877aa939d69c92d469936e9db9936306a3e095cbf9425942d0339"
+    },
+    {
+      "dataHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "point": "02638387b827a85af306d73a3c21e3a886419da35f9956ba4cc1fe5d1f99ab0a60"
+    },
+    {
+      "dataHex": "72696e672d73696720686173682d746f2d706f696e742070726f62652030",
+      "point": "021191c2158ece7ab49152a8e01feac1645b394523468c00ed37b115a1ce368b0b",
+      "counter": 4
+    }
+  ],
+  "hashToScalar": [
+    {
+      "domain": "lsag-v1",
+      "partsHex": [],
+      "scalar": "ddfa5490cfe3c84cefec14a69fddea22faf086400df01e1c964172c761ac42e1"
+    },
+    {
+      "domain": "sag-v1",
+      "partsHex": [
+        "68656c6c6f"
+      ],
+      "scalar": "06a0f35198ac7fc887b72d52f2c095675aafd2286e2ab2a91313a0565ad0bcb2"
+    },
+    {
+      "domain": "lsag-v1",
+      "partsHex": [
+        "",
+        "6162",
+        "63"
+      ],
+      "scalar": "4b21242bd81c806d941e61b8583fba461f7cc4b725dc93b4022c67483371e43f"
+    },
+    {
+      "domain": "lsag-v1",
+      "partsHex": [
+        "61",
+        "6263",
+        ""
+      ],
+      "scalar": "ff3b9d57460d2494ce6f92f0820353292360e6959b90c17a08796fcd6b3efa30"
+    }
+  ],
+  "keyImages": [
+    {
+      "key": 0,
+      "electionId": "election-1",
+      "keyImage": "03c80d67f72a381ce3c8f5e118ee592094cf0c88624bcadcaccc1225c53d73f3de"
+    },
+    {
+      "key": 0,
+      "electionId": "élection ✓ 選舉",
+      "keyImage": "03260c09915b95109c1a0d37253978ff4a7f27166f182d79948004d383d4f3b89d"
+    },
+    {
+      "key": 1,
+      "electionId": "election-1",
+      "keyImage": "024bc25d5a6099856b2fb8b5dce76ef2d6d940808443e0aff51c22c4c0e4af6c27"
+    },
+    {
+      "key": 1,
+      "electionId": "élection ✓ 選舉",
+      "keyImage": "03ad1401c377d4ca4baf54c966e06f92b60530948df0bb498d4d53ee3c03c112c4"
+    },
+    {
+      "key": 2,
+      "electionId": "election-1",
+      "keyImage": "0396bede7ad1c25d7b6af96d03fa5a1e7157ae709bdc4bbec9e214bceac17a6c60"
+    },
+    {
+      "key": 2,
+      "electionId": "élection ✓ 選舉",
+      "keyImage": "03f8978790060fa45b5a3f5ed1603f8dbc9336f7c8cdabdc84adcd76ac386cc483"
+    },
+    {
+      "key": 3,
+      "electionId": "election-1",
+      "keyImage": "02ebc68b08d2f81b206bc825f6158ada5219943e86d2686aa151706335d4326124"
+    },
+    {
+      "key": 3,
+      "electionId": "élection ✓ 選舉",
+      "keyImage": "02e439f990ddc95a220226bf151564b05a309006dc4bba71aaabf52ade585b758f"
+    },
+    {
+      "key": 4,
+      "electionId": "election-1",
+      "keyImage": "020693704eb9fae73d3a30724e1e83fb3ae5773f7fc551c3d919b212ac3bcaa80e"
+    },
+    {
+      "key": 4,
+      "electionId": "élection ✓ 選舉",
+      "keyImage": "02efa99fb379ac1fcc2c0cafe09472d68117605a998867caa8280173ddf4b18493"
+    },
+    {
+      "key": 5,
+      "electionId": "election-1",
+      "keyImage": "02a4852e5161af0a0b630cea5533c8350400e4b1d0ae1cdef9bd37e5c1642ad594"
+    },
+    {
+      "key": 5,
+      "electionId": "élection ✓ 選舉",
+      "keyImage": "03898a97e7f3ba3bbff52b252a946114a4dc5602406c6af6452742d5c024223a0d"
+    }
+  ],
+  "sag": [
+    {
+      "name": "ring of 2, signer 0",
+      "signerKey": 0,
+      "signature": {
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7"
+        ],
+        "c0": "f665142913019fe35ce3fe0a6bc1d95028ecbe4348e35124d7e88257fe657e8c",
+        "responses": [
+          "3a7701ad22e58d97f4054bd3aefd87f82fe72ccaa39ae0f9d0cc16f3efba0833",
+          "d902a65bb45ed793a212cafdc5eca8334ffcb17f6ec8e168136c07b02a95d2d1"
+        ],
+        "message": "hello"
+      }
+    },
+    {
+      "name": "ring of 3, signer 2, empty message",
+      "signerKey": 4,
+      "signature": {
+        "ring": [
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3"
+        ],
+        "c0": "d9448f7859062e57dc6f2e5f401b82645f8bfb40e8f66871e24bfa647ec2bbf0",
+        "responses": [
+          "08bf2968199ba3c26c0c199edb094b2f6f02992ad21403b521b5dd91cb010d3a",
+          "32dc07a54b939c5e40f4fd6265e89934657fdd0a9e6e462e6749dc62aecc15cc",
+          "198562c6c9dbdb7921250c04d8b0c91f61ea0bffb5d2fda7b9b8a6f1e5a800cb"
+        ],
+        "message": ""
+      }
+    },
+    {
+      "name": "ring of 5, signer 3, non-ASCII message, custom domain",
+      "signerKey": 2,
+      "signature": {
+        "ring": [
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7"
+        ],
+        "c0": "c41107f51540a8ec1cedcf9a924ab56cf90661d2a61c4fa6c29071c993b6e644",
+        "responses": [
+          "dda57e8b39da787e8f2f0d503eecb0456c8cdf23f640bb30616a898680a98eb2",
+          "a202ba947567b3e98da80c6b5cafd45026d94fdb90feedb8cb18bbb265477015",
+          "f0d531060ddbe7c5c6e56e874fdaa594f050f22c5389adcb1f5df3ba99b10b62",
+          "7bf42e8dd6ac0c0db57710c2f127be0224de28f7488ac8e507c7f352d21ce652",
+          "7a2eea3e1df29ea3cdadd3e3d90b391059ddb03b5aef041a4715ae0d085c0217"
+        ],
+        "message": "ünïcödé ✓ 測試",
+        "domain": "vectors-sag-v1"
+      }
+    },
+    {
+      "name": "ring of 6, last member signs",
+      "signerKey": 5,
+      "signature": {
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde"
+        ],
+        "c0": "7222b9a6354954f98857ecb433ca0f29d5e96550421889ab99bdaf5b3ae45547",
+        "responses": [
+          "79c19d85e4845c6263e79852d7f8d3578c6d9b7963c07312c5e91ad7f5966ab4",
+          "a1a7a63f6ebe51b02f4f03e630a1911165a264c22a05ff4c8234cad72ee17f7f",
+          "46a0324a66dfe24632783a6d8e7df8039bb34d6ba430f5f0d8dbf6f070a647b1",
+          "3fec4a849c8538ecb5681d2c4fc0064da9f7ebe08cb8a423326630bdd71aa3b4",
+          "3ebc93ba4a654bbf66a548a0354212dc14f69459618989a43c77800981dc2efd",
+          "055342fc7d6dbf48d2e5da6f14e1253ce5e473630e3a0323de7aa13cfb76f9d1"
+        ],
+        "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "lsag": [
+    {
+      "name": "ring of 2, signer 1",
+      "signerKey": 1,
+      "signature": {
+        "keyImage": "024bc25d5a6099856b2fb8b5dce76ef2d6d940808443e0aff51c22c4c0e4af6c27",
+        "c0": "77a2948ede80f2b4a939fd1757484bf05d23248d612994f546e4331cf6316260",
+        "responses": [
+          "293e3f57a2435d3bdadfd5d3bb53ffe8fac9381159d7ba54b4ca6a9d1b2d3fbb",
+          "256cd5f23a52e88b63ff90dca33119429e5db0e7144e32bbbfebdc7f26e80efc"
+        ],
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7"
+        ],
+        "message": "hello",
+        "electionId": "election-1"
+      }
+    },
+    {
+      "name": "ring of 3, signer 2, empty message, non-ASCII election id",
+      "signerKey": 4,
+      "signature": {
+        "keyImage": "02efa99fb379ac1fcc2c0cafe09472d68117605a998867caa8280173ddf4b18493",
+        "c0": "c55c5e1130650cb168c41230e11af1b2ec26768ccdf6d580f02ba2fd9eca4e36",
+        "responses": [
+          "3378900375b947510720db494a528bf0ce1e841cafab144e3c5124cb5c37de19",
+          "96e19bb3c6c1fcb7cf32b257712716102887dd51666ab3c3961653f54f0c75fd",
+          "3b0f564f3d84c21809ce5e554110d97e4d6d000fee5fc18e3e3f4f83d20b98f0"
+        ],
+        "ring": [
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3"
+        ],
+        "message": "",
+        "electionId": "élection ✓ 選舉"
+      }
+    },
+    {
+      "name": "ring of 5, signer 4, custom domain",
+      "signerKey": 1,
+      "signature": {
+        "keyImage": "024bc25d5a6099856b2fb8b5dce76ef2d6d940808443e0aff51c22c4c0e4af6c27",
+        "c0": "2947cdad5abb96986acbc6710d88a956294c89beea30ccc00d86657ae3d347a4",
+        "responses": [
+          "50bb856f83e3e4981637b78e0f143d763a276d46cb2f9143ca6a82951c183f21",
+          "03fed7d4d3c4e048235f675d08bbc16a4443918be1371bb730001e81c64407ea",
+          "583f1fcf1020890ea725373310fc51fb2e3aac23d417a02444b92ee76d4d3bc4",
+          "18b5576d53be520646f7fa37da29257e14a923a996a5be9f1827db139c7a888c",
+          "de1b9d04cbbe7f465938085b4569ec1ee2ed3cd55bdeb2ea56c0005ecba87718"
+        ],
+        "ring": [
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7"
+        ],
+        "message": "ünïcödé ✓ 測試",
+        "electionId": "election-1",
+        "domain": "vectors-lsag-v1"
+      }
+    },
+    {
+      "name": "ring of 6, first member signs",
+      "signerKey": 0,
+      "signature": {
+        "keyImage": "03c80d67f72a381ce3c8f5e118ee592094cf0c88624bcadcaccc1225c53d73f3de",
+        "c0": "ca154f12ef294f37703118328e415499ba1f1b1458a9c2e833cff3ff9c4aab17",
+        "responses": [
+          "cbfca0c767d243629027c832d159a7e68f2615fa18ed92511a485572ebc9e434",
+          "a3e7a532bcdf4b8ee7968ad776376b30a7454d3e6d8dcf96c3b8f063c7fc8c74",
+          "945dd5c59eedb0757fc6db63ae56fefafffd90a26b893c9b859c320b284405f2",
+          "1bb93117c69073b0c06ecbeedd7bde61435e26bd2d990056e62d9574e81142d2",
+          "3c774860d6092df4ce7132e1e7f89839b56e3ebc4e32f935fbf14b409360a013",
+          "3bb189b68f80ef49efe2c433c479a8c7c5d74f8844cb50d0a588d70b4be67a0c"
+        ],
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde"
+        ],
+        "message": "candidate-A",
+        "electionId": "election-1"
+      }
+    },
+    {
+      "name": "ring of 6, same key and election as the previous vector",
+      "signerKey": 0,
+      "signature": {
+        "keyImage": "03c80d67f72a381ce3c8f5e118ee592094cf0c88624bcadcaccc1225c53d73f3de",
+        "c0": "2c0baed81ad1c3afa0c4b503076855b2ed71c0d5853e9f0852ef7cbfd17b4008",
+        "responses": [
+          "cf621617ce806b39b1c2b071878e909d71e9c11ca5a11d79960ab0be81316ea2",
+          "b3608854cf172c54aead0531a97d90dc5f3b6ba29eb9d7333886f8d69738aeed",
+          "6fb8a9c9c1fb733a068b03892a8a676a26af3713b3dd1363d40706f10834afb6",
+          "0ede2ad213694bbcf468c169ddc83d6c8c4415d60f495e05b11a2129e83ccc3d",
+          "f99b23bf2c5063502d6dbfdff4842896c8ab8ed6dee0485bdb7f88d2a2a1bd12",
+          "8aaa8e7013480e65ef05f1572fc498dbfc9a37c60c3c8eab0ea6a74c3fe38487"
+        ],
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde"
+        ],
+        "message": "candidate-B",
+        "electionId": "election-1"
+      }
+    },
+    {
+      "name": "ring of 6, same key in another election",
+      "signerKey": 0,
+      "signature": {
+        "keyImage": "024b86cd2052e878f1b91fc22cca73fb92a7ecb79729841afa30269534f3320929",
+        "c0": "07c97bcb22a2dabca4eadc298a513e720b5dafda7fb19ad9a8b86832a4801606",
+        "responses": [
+          "d5c865591704a6ffbc8bba6711e3144479c37f9e1d755ecd0ee9a2c6212e3615",
+          "79806eb278b5ffeb13538674ec8529ca7a98ad0e9174fd350e820d0667de55f3",
+          "ee23f0f667548a6ef13ad16efc8aee39d3af7b346bdbbb7983d673fe0fb35dc2",
+          "e2c0db58e52611aef03cb6f2a09c15948b9e588e690b284553cab504b9aff489",
+          "c14a361d4e33ea68d84c75b7d8a9b180da08b2576924c9496454df12900fb9bf",
+          "3223a4a27430831ae73f435053b3a9a88bac108846641ac4070f9f5b2fadf8fc"
+        ],
+        "ring": [
+          "05caeeae79e88ce0d0005a203185088a457481282af1baf1f9dc88fecc52d6d3",
+          "9fd7809399f9fd4943905f3011d2b211649936b8e6036c26e56e596951fc38a7",
+          "3f53287d585d8fb66074ed64b2202ed12e32b5d4a4a861381137c5e5da112b32",
+          "ab717665ed5325c818c5de15029996d0060199f5c31db9cd1e5a897d7afac1a0",
+          "337a4f05c2ecaeb8a594bc280c1750a7f3fc309ca5ae8ff7919f33916e2155a3",
+          "f787e1dfc54e90841368e2af2c9bec55f5941bc662d0e3fea5b0ee020f741dde"
+        ],
+        "message": "candidate-A",
+        "electionId": "election-2"
+      }
+    }
+  ]
+}
