@@ -77,13 +77,13 @@ Argument types: `message` is a string (at most 65536 UTF-8 bytes), `ring` is `st
 ### SAG
 
 - `ringSign(message, ring, signerIndex, privateKey, domain?)`: produce a ring signature. Returns a `RingSignature` object.
-- `ringVerify(sig)`: verify a ring signature. Returns `boolean`; never throws, returns `false` for any invalid or malformed signature.
+- `ringVerify(sig)`: verify a ring signature. Returns `boolean`; never throws, returns `false` for any invalid or malformed signature, including one with a field of the wrong type (`c0`, `message`, `domain` unless absent or `null`, and every entry of `ring` and `responses` must be strings).
 - `RingSignature`: interface `{ ring, c0, responses, message, domain? }`
 
 ### LSAG
 
 - `lsagSign(message, ring, signerIndex, privateKey, electionId, domain?)`: produce a linkable ring signature. `domain` is the 6th argument, after `electionId`. Returns an `LsagSignature` object.
-- `lsagVerify(sig)`: verify a linkable ring signature. Returns `boolean`; never throws, returns `false` for any invalid or malformed signature. A verifier uses `sig.keyImage` and needs no private keys.
+- `lsagVerify(sig)`: verify a linkable ring signature. Returns `boolean`; never throws, returns `false` for any invalid or malformed signature, including one with a field of the wrong type or a `keyImage` that is not 66 lowercase hex characters. A verifier uses `sig.keyImage` and needs no private keys.
 - `computeKeyImage(privateKey, publicKey, electionId)`: signer-side only (needs the private key). Compute the deterministic key image for a key/election pair; equals `sig.keyImage` for a signature by that key in that election. Returns compressed point hex.
 - `hasDuplicateKeyImage(keyImage, existingImages)`: constant-time check whether a key image appears in `existingImages: string[]` (hex strings, e.g. stored `sig.keyImage` values). Returns `boolean`. Throws `ValidationError` if `keyImage` is not a compressed point (66 hex characters, `02`/`03` prefix); a non-hex entry in `existingImages` throws a `RangeError`.
 - `LsagSignature`: interface `{ keyImage, c0, responses, ring, message, electionId, domain? }`
@@ -96,7 +96,7 @@ Argument types: `message` is a string (at most 65536 UTF-8 bytes), `ring` is `st
 
 ### Constants
 
-- `MAX_RING_SIZE`: 1000 members. Exported from the package entry point. `MAX_MESSAGE_BYTES` (65536) and `MAX_ELECTION_ID_BYTES` (512) exist in the source modules but are not exported from the entry point.
+- `MAX_RING_SIZE` (1000 members), `MAX_MESSAGE_BYTES` (65536) and `MAX_ELECTION_ID_BYTES` (512): all exported from the package entry point. The last two are exported from 3.1.0.
 
 ### Verifier checklist
 
