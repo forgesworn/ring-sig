@@ -581,7 +581,7 @@ The key image is deterministic: same private key + same electionId → identical
 
 `hasDuplicateKeyImage` and internal challenge verification use constant-time byte comparison to prevent timing side-channel attacks. Never replace with `===` or `Buffer.equals`.
 
-**Known limitation** (see SECURITY.md, "Not constant-time"): the closing response `challenges[pi] * x` in `ringSign`/`lsagSign` uses native BigInt multiplication, which is variable-time. This is the one operation touching the secret that is not constant-time; a constant-time fix would need a scalar backend JS BigInt cannot provide, so it is an accepted, documented limitation.
+**Known limitation** (see SECURITY.md, "Not constant-time"): the closing response `challenges[pi] * x` in `ringSign`/`lsagSign` uses native BigInt multiplication, which is variable-time. It touches the secret and is not constant-time; a constant-time fix would need a scalar backend JS BigInt cannot provide, so it is an accepted, documented limitation.
 
 ---
 

@@ -28,7 +28,7 @@ Instructions in this file apply to the entire repository.
 - `src/index.ts`: public API barrel re-export, including the three limits from `limits.ts`
 - `tests/sag.test.ts`: SAG test suite
 - `tests/lsag.test.ts`: LSAG test suite
-- `tests/vectors.json`, `tests/vectors.test.ts`: frozen signatures, key images and hash outputs made by 3.0.4. Never regenerate or edit an entry; a change that fails one has changed the wire format. Add new entries instead
+- `tests/vectors.json`, `tests/vectors.test.ts`: frozen signatures, key images and hash outputs made by 3.0.4, and two signatures named hand-made, built outside the signer to hold responses of zero and N-1. Never regenerate or edit an entry; a change that fails one has changed the wire format. Add new entries instead
 - `tests/index.test.ts`: the exact list of what the entry point exports
 - `examples/`: runnable usage examples (`basic-sag.ts`, `basic-lsag.ts`, `voting-lsag.ts`, `sig-sizes.ts`)
 - `llms.txt`, `llms-full.txt`: AI-facing API summary and full reference; both ship in the npm package (`files`) and must agree with the source
@@ -53,7 +53,7 @@ Instructions in this file apply to the entire repository.
 - TDD: write a failing test first, then implement.
 - `ringSign`, `lsagSign`, `computeKeyImage` and `hasDuplicateKeyImage` validate inputs and throw `ValidationError` (a non-curve-point ring entry surfaces noble's own error, a non-string ring entry a `TypeError`). `ringVerify` and `lsagVerify` never throw; they return `false`. `CryptoError` is reserved for internal cryptographic failure.
 - Constant-time comparisons (`constantTimeEqual`, `scalarEqual`) for any secret comparison; never `===` or `Buffer.equals`.
-- `safeMultiply` must be used instead of bare `.multiply()` to handle the `0n` scalar edge case. It is constant-time and is what the signers use. The verifiers use `multiplyUnsafe`, which is variable-time and takes zero: every value they multiply is public. Never use it on a private key or a nonce.
+- `safeMultiply` must be used instead of bare `.multiply()` to handle the `0n` scalar edge case. The signers multiply with `.multiply()` or `safeMultiply`, never `multiplyUnsafe`. The verifiers use `multiplyUnsafe`, which is variable-time and takes zero: every value they multiply is public. Never use it on a private key, a nonce or anything else in a signer.
 - Commit messages: `type: description` (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`). No `Co-Authored-By` lines.
 
 ## Working Guidelines

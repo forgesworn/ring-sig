@@ -35,14 +35,27 @@ describe('ring-signature (SAG)', () => {
 
     it('verifies a complete signature using public-scalar multiplication', () => {
       const { keys, pubkeys } = makeRing(3);
-      const sig = ringSign('verify public scalars', pubkeys, 0, keys[0].privateKey);
       const multiply = vi.spyOn(utils, 'safeMultiply');
       try {
+        // Signing goes through safeMultiply, which shows the spy sees the calls
+        const sig = ringSign('verify public scalars', pubkeys, 0, keys[0].privateKey);
+        expect(multiply).toHaveBeenCalled();
+        multiply.mockClear();
         expect(ringVerify(sig)).toBe(true);
         expect(multiply).not.toHaveBeenCalled();
       } finally {
         multiply.mockRestore();
       }
+    });
+
+    it('returns false where a commitment is the point at infinity', () => {
+      // The ring member is G itself, so s*G + c*P with s = N-5 and c = 5 is infinity
+      const generator = secp256k1.Point.BASE.toAffine().x.toString(16).padStart(64, '0');
+      const { pubkeys } = makeRing(1);
+      const order = secp256k1.Point.Fn.ORDER;
+      const scalar = (value: bigint) => value.toString(16).padStart(64, '0');
+      const sig = { ring: [generator, pubkeys[0]], c0: scalar(5n), responses: [scalar(order - 5n), scalar(7n)], message: 'infinity' };
+      expect(ringVerify(sig)).toBe(false);
     });
 
     it('signs and verifies with ring size 5', () => {

@@ -93,9 +93,12 @@ describe('LSAG', () => {
     });
 
     it('verifies a complete signature using public-scalar multiplication', () => {
-      const sig = lsagSign('verify public scalars', ring, 0, signer.privateKey, electionId);
       const multiply = vi.spyOn(utils, 'safeMultiply');
       try {
+        // Signing goes through safeMultiply, which shows the spy sees the calls
+        const sig = lsagSign('verify public scalars', ring, 0, signer.privateKey, electionId);
+        expect(multiply).toHaveBeenCalled();
+        multiply.mockClear();
         expect(lsagVerify(sig)).toBe(true);
         expect(multiply).not.toHaveBeenCalled();
       } finally {
