@@ -44,6 +44,13 @@ describe('scalar hex canonicalisation', () => {
       expect(() => hexToScalar('1')).toThrow(ValidationError);
     });
 
+    it('rejects a value that is not a string, even one that reads as canonical hex', () => {
+      const canonical = '0'.repeat(63) + '1';
+      for (const value of [[canonical], { toString: () => canonical }, 1, undefined, null]) {
+        expect(() => hexToScalar(value as unknown as string)).toThrow(ValidationError);
+      }
+    });
+
     it('rejects a scalar >= curve order N', () => {
       expect(() => hexToScalar(N.toString(16).padStart(64, '0'))).toThrow('curve order');
     });

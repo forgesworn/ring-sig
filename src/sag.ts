@@ -13,6 +13,7 @@ import {
   hashToScalar,
   safeMultiply,
   scalarEqual,
+  stringList,
 } from './utils.js';
 import { ValidationError } from './errors.js';
 
@@ -174,9 +175,17 @@ export function ringSign(
  */
 export function ringVerify(sig: RingSignature): boolean {
   try {
-    const { c0, responses, message } = sig;
-    const ring = sig.ring.map(pk => pk.toLowerCase());
+    // Every field is read once and checked for its type before it is used as
+    // hex or text, so that a value of another type cannot stand in for the
+    // string it prints as
+    const { c0, message } = sig;
+    if (typeof c0 !== 'string' || typeof message !== 'string') return false;
+    const givenRing = stringList(sig.ring, MAX_RING_SIZE);
+    const responses = stringList(sig.responses, MAX_RING_SIZE);
+    if (givenRing === undefined || responses === undefined) return false;
     const domain = sig.domain ?? DEFAULT_SAG_DOMAIN;
+    if (typeof domain !== 'string') return false;
+    const ring = givenRing.map(pk => pk.toLowerCase());
     if (ring.length < 2) return false;
     if (ring.length > MAX_RING_SIZE) return false;
     if (responses.length !== ring.length) return false;

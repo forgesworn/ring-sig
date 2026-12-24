@@ -48,12 +48,36 @@ export function scalarToHex(s: bigint): string {
  *  encoding malleability: without it, re-encoded twins of a valid scalar
  *  (upper-cased digits, or a stripped leading-zero nibble) would decode to the
  *  same value and verify identically. `scalarToHex` always emits 64-char
- *  lowercase, so no legitimately-produced signature is rejected. */
+ *  lowercase, so no legitimately-produced signature is rejected.
+ *
+ *  The value must be a string. A pattern test turns its argument into one, so
+ *  a one-item list holding canonical hex would otherwise read as that hex: a
+ *  twin of another type. */
 export function hexToScalar(hex: string): bigint {
-  if (!/^[0-9a-f]{64}$/.test(hex)) throw new ValidationError('Invalid scalar hex: expected exactly 64 lowercase hex chars');
+  if (typeof hex !== 'string' || !/^[0-9a-f]{64}$/.test(hex)) throw new ValidationError('Invalid scalar hex: expected exactly 64 lowercase hex chars');
   const value = BigInt('0x' + hex);
   if (value >= N) throw new ValidationError('Non-canonical scalar: value >= curve order N');
   return value;
+}
+
+/** A copy of a list of at most `maxLength` strings, or `undefined` where the
+ *  value is not one.
+ *
+ *  Each entry is read once, into the copy the caller then works from, so a
+ *  list cannot show one thing to this check and another to its reader. The
+ *  length is checked before any entry is read, so an oversized list, or one
+ *  that claims a length without end, is refused without being copied. */
+export function stringList(value: unknown, maxLength: number): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const length = value.length;
+  if (!(length <= maxLength)) return undefined;
+  const copy: string[] = [];
+  for (let i = 0; i < length; i++) {
+    const entry: unknown = value[i];
+    if (typeof entry !== 'string') return undefined;
+    copy.push(entry);
+  }
+  return copy;
 }
 
 /** Constant-time equality check for two scalars (compared as 32-byte arrays) */
